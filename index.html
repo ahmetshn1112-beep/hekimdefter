@@ -1,0 +1,1902 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#123746">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>HekimDefter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--navy:#123746;--teal:#168b78;--bg:#f3f6f7;--card:#fff;--muted:#687980;--line:#e2e9eb;--red:#b64242;--amber:#b4690e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;
+  background:var(--bg);
+  font:15px system-ui,-apple-system,Segoe UI,sans-serif;
+  color:#18292f;
+  overscroll-behavior-y:none;
+  overscroll-behavior-x:none;
+}
+header{background:var(--navy);color:white;padding:16px 16px 14px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px #00000018}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:860px;margin:auto}
+h1{font-size:19px;margin:0;letter-spacing:.3px;display:flex;align-items:center;gap:6px}
+header small{color:#c5d8dc;font-size:12px}
+.sync-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 8px;border-radius:20px;background:#ffffff1a;color:#e6f4f1;margin-top:4px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#4ade80}
+.sync-dot.local{background:#fbbf24}
+main{max-width:860px;margin:auto;padding:12px 14px 92px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:8px 0 12px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--navy);padding:9px 13px;border-radius:11px;font-weight:650;cursor:pointer;font-size:13.5px}
+nav button.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #102f3b08}
+.hero{background:linear-gradient(135deg,#123746,#1b665f);color:white;border:0}
+.hero .amount{font-size:31px;font-weight:800;margin:5px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.metric{background:#f4f8f8;border-radius:11px;padding:11px}
+.metric small{color:var(--muted);display:block;font-size:12px}
+.metric b{font-size:18px;display:block;margin-top:3px}
+label{font-size:12.5px;font-weight:700;display:block;margin:11px 0 4px;color:#344b53}
+input,select{width:100%;padding:11px;border:1px solid #ccd8dc;border-radius:10px;background:white;font:inherit;color:#18292f}
+input:focus,select:focus{outline:2px solid #168b7844;border-color:var(--teal)}
+button{cursor:pointer;font:inherit}
+button.primary{background:var(--teal);color:white;border:0;border-radius:11px;padding:12px 16px;font-weight:750;width:100%;margin-top:14px}
+button.secondary{background:#eaf2f2;color:var(--navy);border:0;border-radius:9px;padding:8px 11px;font-weight:650;font-size:13px}
+button.warn{background:#fff6e8;color:var(--amber);border:1px solid #f2dcb3;border-radius:9px;padding:8px 11px;font-weight:650;font-size:13px}
+button.danger{background:#fff0f0;color:var(--red);border:0;border-radius:9px;padding:8px 11px;font-weight:650;font-size:13px}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+.muted{color:var(--muted);font-size:13px}.money{font-variant-numeric:tabular-nums}
+.item{border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0;padding-top:2px}
+.itemhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.tag{display:inline-block;padding:4px 9px;background:#e9f5f1;color:#126a5a;border-radius:20px;font-size:11.5px;font-weight:700}
+.tag.due{background:#fff0f0;color:var(--red)}
+.tag.done{background:#eef3f5;color:#4a6068}
+.actions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.hidden{display:none!important}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px;z-index:9}
+.notice{background:#fff8e8;border:1px solid #f0dfb4;color:#70561a;padding:11px;border-radius:11px;font-size:12px;line-height:1.45}
+dialog{border:0;border-radius:16px;width:min(94%,480px);padding:18px;box-shadow:0 15px 40px #00000033;max-height:88vh;overflow-y:auto}
+dialog::backdrop{background:#0f242c77;backdrop-filter:blur(2px)}
+.pay-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;background:#f7fafa;border:1px solid var(--line);border-radius:10px;margin-top:7px}
+.patient-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px;background:#fcfdfd}
+.empty{text-align:center;color:var(--muted);padding:22px 10px}
+.fab-add{
+  position:fixed;
+  right:20px;
+  bottom:calc(48px + env(safe-area-inset-bottom));
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#168b78,#123746);
+  color:#fff;
+  border:0;
+  font-size:34px;
+  font-weight:700;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 22px rgba(18,55,70,.38);
+  z-index:20;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.fab-add:active{transform:scale(.93)}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>🦷 HEKİMDEFTER</h1>
+      <div class="sync-badge"><span class="sync-dot local" id="syncDot"></span><span id="syncText">Bulut Bağlantısı Hazır</span></div>
+    </div>
+
+  </div>
+</header>
+
+<main>
+<nav>
+  <button class="active" data-tab="dashboard">Özet</button>
+  <button data-tab="records">Kayıtlar</button>
+  <button data-tab="patients">Hastalar</button>
+  <button data-tab="collections">Tahsilatlar</button>
+  <button data-tab="report">Raporlar</button>
+  <button data-tab="settings">Ayarlar & Bulut</button>
+</nav>
+
+<section id="dashboard" class="panel active">
+  <div class="card hero">
+    <small style="color:#d0e5e4">SEÇİLİ DÖNEM HAK EDİŞİ</small>
+    <div class="amount money" id="dashEarn">₺0,00</div>
+    <div id="dashPeriod" style="color:#d0e5e4;font-size:13px">Tarih aralığı seçilmedi</div>
+  </div>
+  <div class="grid">
+    <div class="metric"><small>Dönem tahsilatı</small><b class="money" id="dashCollected">₺0</b></div>
+    <div class="metric"><small>Toplam işlem</small><b id="dashCount">0</b></div>
+    <div class="metric"><small>Toplam işlem bedeli</small><b class="money" id="dashTotal">₺0</b></div>
+    <div class="metric"><small>Kalan alacak</small><b class="money" id="dashDue">₺0</b></div>
+  </div>
+
+  <div class="card" id="payoutLedgerCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h3 style="margin:0;font-size:16px">Hakediş ödeme defteri</h3>
+      <button type="button" class="secondary" id="openPayoutModalBtn" style="background:#e3f4ef;color:#0f5c4e">+ Klinik Ödemesi Ekle</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+      <div>
+        <small class="muted">Hak edilen (Net)</small>
+        <div class="money" id="plEarned" style="font-size:20px;font-weight:800;margin-top:2px">₺0,00</div>
+      </div>
+      <div>
+        <small class="muted">Ödenen</small>
+        <div class="money" id="plPaid" style="font-size:20px;font-weight:800;color:var(--teal);margin-top:2px">₺0,00</div>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <small class="muted">Klinikten kalan</small>
+      <div class="money" id="plRemaining" style="font-size:22px;font-weight:800;color:var(--red);margin-top:2px">₺0,00</div>
+      <div style="height:9px;background:#e2e9eb;border-radius:99px;overflow:hidden;margin-top:8px">
+        <div id="plProgressBar" style="height:100%;width:0%;background:var(--teal);border-radius:99px;transition:width .25s ease"></div>
+      </div>
+      <div class="muted" id="plPercentText" style="font-size:12px;margin-top:4px">Ödeme oranı %0,0</div>
+    </div>
+    <hr>
+    <b style="font-size:13.5px">Ödeme hareketleri</b>
+    <div id="plMovementsList" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card"><b>Son işlemler</b><div id="recentList" class="muted" style="margin-top:6px">Henüz kayıt yok.</div></div>
+  <button type="button" class="fab-add" id="fabNewBtn" title="Yeni İşlem Ekle" aria-label="Yeni İşlem Ekle">+</button>
+</section>
+
+<section id="new" class="panel">
+  <div class="card">
+    <h3 style="margin:0">Yeni işlem kaydı</h3>
+    <p class="muted" style="margin:4px 0 10px">Kayıtlı hastayı seçebilir veya yeni hasta adı yazabilirsiniz. Aynı hastaya tek seferde birden fazla işlem ekleyebilirsiniz.</p>
+    <form id="treatmentForm">
+      <label>Hasta adı soyadı *</label>
+      <input id="patient" list="patientSuggestions" required maxlength="100" placeholder="Örn. Ahmet Yılmaz" autocomplete="off">
+      <datalist id="patientSuggestions"></datalist>
+
+      <label>İşlem tarihi *</label>
+      <input id="tdate" type="date" required>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;margin-bottom:4px">
+        <b style="font-size:14px;color:var(--navy)">Yapılan işlemler</b>
+        <button type="button" class="secondary" id="addProcRowBtn" style="background:#e3f4ef;color:#0f5c4e">+ İşlem Satırı Ekle</button>
+      </div>
+      <div id="procRowsContainer"></div>
+
+      <div class="metric" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+        <small style="margin:0">Tüm işlemlerin toplam ücreti</small>
+        <b class="money" id="multiTotalDisplay" style="margin:0;color:var(--navy)">₺0,00</b>
+      </div>
+
+      <hr><b>İlk tahsilat (zorunlu değil)</b>
+      <div class="row">
+        <div><label>Tahsil edilen (TL)</label><input id="paid" type="number" min="0" step="0.01" placeholder="0"></div>
+        <div><label>Ödeme yöntemi</label><select id="method"><option>Nakit</option><option>Kart</option><option>Havale</option></select></div>
+      </div>
+      <label>Tahsilat tarihi</label><input id="pdate" type="date">
+      <div class="metric" style="margin-top:12px">
+        <small>İlk tahsilattan oluşacak hak ediş (%<span id="rateInline">30</span>)</small>
+        <b class="money" id="previewEarn">₺0,00</b>
+      </div>
+      <button class="primary" type="submit">İşlemleri kaydet</button>
+    </form>
+  </div>
+</section>
+
+<section id="records" class="panel">
+  <div class="card">
+    <h3 style="margin:0 0 10px">İşlem kayıtları ve tahsilat yönetimi</h3>
+    <div class="row" style="margin-bottom:6px">
+      <input id="search" placeholder="Hasta adı, diş no veya işlem ara...">
+      <select id="filterStatus" style="max-width:145px">
+        <option value="all">Tümü</option>
+        <option value="due">Borcu Kalanlar</option>
+        <option value="paid">Tamamı Ödenen</option>
+      </select>
+    </div>
+    <div id="recordList"></div>
+  </div>
+</section>
+
+<section id="patients" class="panel">
+  <div class="card">
+    <h3 style="margin:0 0 4px">Hasta bazlı ayrıntılı geçmiş</h3>
+    <p class="muted" style="margin:0 0 10px">Hastanın tüm tedavilerini, net ödemesini, iadeleri ve kalan borcunu tek kartta incele.</p>
+    <input id="patientSearch" placeholder="Hasta adı ara...">
+    <div id="patientList"></div>
+  </div>
+</section>
+
+<section id="collections" class="panel">
+  <div class="card">
+    <h3 style="margin:0 0 4px">Tahsilat ve İade Hareketleri</h3>
+    <p class="muted" style="margin:0 0 10px">Tüm tahsilatları ve ayrı kaydedilen iadeleri tek ekranda yönetin, düzenleyin veya iade işleyin.</p>
+    <div class="row" style="margin-bottom:8px">
+      <input id="colSearch" placeholder="Hasta veya işlem ara...">
+      <select id="colTypeFilter" style="max-width:155px">
+        <option value="all">Tümü</option>
+        <option value="payment">Sadece Tahsilatlar</option>
+        <option value="refund">Sadece İadeler</option>
+      </select>
+    </div>
+    <div id="collectionsFeedList"></div>
+  </div>
+</section>
+
+<section id="report" class="panel">
+  <div class="card">
+    <h3 style="margin:0">Dönem ve Kapsamlı Raporlar</h3>
+    <p class="muted" style="margin:4px 0 8px">Dönem ayın 15'i ile sonraki ayın 14'ü arasıdır. Dilerseniz tarih aralığını değiştirebilirsiniz.</p>
+    <div class="row">
+      <div><label>Başlangıç</label><input id="from" type="date"></div>
+      <div><label>Bitiş</label><input id="to" type="date"></div>
+    </div>
+    <div class="actions" style="margin-top:10px">
+      <button class="primary" style="margin-top:0;flex:2" id="applyPeriod">Dönemi hesapla</button>
+      <button class="secondary" id="prevPeriodBtn">◀ Önceki</button>
+      <button class="secondary" id="nextPeriodBtn">Sonraki ▶</button>
+    </div>
+    <hr>
+    <div class="grid">
+      <div class="metric"><small>Net dönem tahsilatı</small><b id="rCollected" class="money">₺0</b></div>
+      <div class="metric"><small>Net hak ediş</small><b id="rEarn" class="money" style="color:var(--teal)">₺0</b></div>
+      <div class="metric"><small>Dönem iadeleri</small><b id="rRefunds" class="money" style="color:var(--red)">₺0</b></div>
+      <div class="metric"><small>Genel kalan alacak</small><b id="rDue" class="money">₺0</b></div>
+    </div>
+    <div id="reportMethods" style="margin-top:12px"></div>
+    <div class="actions" style="margin-top:12px">
+      <button class="secondary" id="csvBtn">Excel için CSV indir</button>
+      <button class="secondary" id="pdfBtn">PDF yazdır / kaydet</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="reportTypeTabs">
+      <button type="button" class="secondary active-rep" data-rep="period" style="background:var(--navy);color:#fff">📅 Maaş Dönemi</button>
+      <button type="button" class="secondary" data-rep="collections">💳 Tahsilat & İadeler</button>
+      <button type="button" class="secondary" data-rep="patients">👤 Hasta Bazlı</button>
+      <button type="button" class="secondary" data-rep="procedures">🦷 İşlem Bazlı</button>
+    </div>
+    <div id="reportDynamicTitle" style="font-weight:750;margin-bottom:6px;color:var(--navy)">Maaş Dönemi Tahsilat & İade Dökümü</div>
+    <div id="reportList"></div>
+  </div>
+</section>
+
+<section id="settings" class="panel">
+  <div class="card">
+    <h3 style="margin-top:0">Uygulama ayarları</h3>
+    <label>Hak ediş oranı (%)</label>
+    <input id="rate" type="number" min="0" max="100" step="0.1" value="30">
+    <button class="primary" id="saveSettings">Oranı kaydet</button>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">☁️ Firebase Bulut Senkronizasyonu</h3>
+    <p class="muted">Firebase bağlantısı doğrudan tanımlıdır. E-posta ve şifrenizle giriş yaparak tüm cihazlarda anlık eşitlemeyi başlatabilirsiniz.</p>
+    <div id="authStatusBox" class="notice" style="margin-bottom:10px">Durum: Giriş bekleniyor.</div>
+    
+    <div id="firebaseLoginBox">
+      <label>Hekim E-posta</label><input id="fbEmail" type="email" value="ahmet.shn1112@gmail.com" placeholder="ornek@klinik.com">
+      <label>Şifre</label><input id="fbPass" type="password" placeholder="••••••">
+      <div class="actions">
+        <button class="primary" style="margin-top:8px" id="fbLoginBtn">Buluta Giriş Yap & Eşitle</button>
+        <button class="secondary hidden" style="margin-top:8px" id="fbLogoutBtn">Çıkış Yap</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">🕒 Otomatik Yedekleme & Arşiv</h3>
+    <p class="muted" style="margin-top:0">Uygulama günlük ve haftalık otomatik yedek alır. Hatalı işlem durumunda eski bir tarihe dönebilirsiniz.</p>
+    <div class="actions" style="margin-bottom:10px">
+      <button class="secondary" id="takeSnapshotNowBtn">+ Şimdi Anlık Yedek Al</button>
+      <button class="secondary" id="backupBtn">JSON Dosyası İndir</button>
+      <button class="secondary" id="restoreBtn">Dosyadan Yükle</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+    </div>
+    <div id="autoBackupList" style="max-height:220px;overflow-y:auto"></div>
+    <hr>
+    <button class="danger" id="deleteAll">Bütün kayıtları sil</button>
+  </div>
+</section>
+</main>
+
+<footer>HekimDefter v10.0 • Bulut Senkronize Mobil Uygulama</footer>
+
+<dialog id="paymentDialog">
+  <h3 style="margin-top:0">Yeni tahsilat ekle</h3>
+  <div id="payTreatmentSelectBox" class="hidden" style="margin-bottom:8px">
+    <label style="margin-top:0">Tahsilat eklenecek işlem seçin *</label>
+    <select id="payTreatmentSelect"></select>
+  </div>
+  <div id="quickNewProcBox" class="hidden" style="background:#f0f8f6;border:1px solid #bde0d7;border-radius:11px;padding:10px;margin-bottom:9px">
+    <b style="font-size:13px;color:var(--navy)">Yeni İşlem Bilgileri</b>
+    <div class="row">
+      <div style="flex:1.4"><label style="margin-top:4px">İşlem türü *</label><select id="qpKind"></select></div>
+      <div style="flex:.8"><label style="margin-top:4px">Diş No</label><input id="qpTooth" placeholder="Örn. 36"></div>
+    </div>
+    <div class="row">
+      <div><label style="margin-top:6px">İşlem tarihi *</label><input id="qpDate" type="date"></div>
+      <div><label style="margin-top:6px">İşlem ücreti (TL) *</label><input id="qpTotal" type="number" min="0" step="0.01" placeholder="Örn. 4000"></div>
+    </div>
+  </div>
+  <div id="paymentPatient" style="background:#f4f8f8;border:1px solid var(--line);border-radius:11px;padding:11px;margin-bottom:8px;font-size:13px;line-height:1.5"></div>
+  <form id="paymentForm">
+    <label>Tahsilat tarihi</label><input id="newPayDate" type="date" required>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:11px;margin-bottom:4px">
+      <label style="margin:0">Tahsilat tutarı (TL)</label>
+      <button type="button" class="secondary" id="fillRemainingBtn" style="padding:4px 9px;font-size:12px">Kalan Tutarı Yaz</button>
+    </div>
+    <input id="newPayAmount" type="number" min="0.01" step="0.01" required>
+    <label>Ödeme yöntemi</label><select id="newPayMethod"><option>Nakit</option><option>Kart</option><option>Havale</option></select>
+    <div class="actions">
+      <button class="primary" type="submit" style="margin-top:0;flex:2">Tahsilatı kaydet</button>
+      <button class="secondary" type="button" id="closeDialog">Vazgeç</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="doctorPayoutDialog">
+  <h3 style="margin-top:0">💰 Klinikten Alınan Hakediş Ödemesi</h3>
+  <p class="muted" style="margin-top:0">Klinikten hesabınıza veya elden ödenen hakediş tutarını kaydedin.</p>
+  <form id="doctorPayoutForm">
+    <label>Ödeme tarihi *</label><input id="dpDate" type="date" required>
+    <label>Alınan tutar (TL) *</label><input id="dpAmount" type="number" min="0.01" step="0.01" required placeholder="Örn. 25000">
+    <label>Ödeme yöntemi</label><select id="dpMethod"><option>Havale / EFT</option><option>Nakit</option><option>Diğer</option></select>
+    <label>Açıklama (opsiyonel)</label><input id="dpNote" placeholder="Örn. Aralık hakediş ödemesi">
+    <div class="actions" style="margin-top:14px">
+      <button class="primary" type="submit" style="margin-top:0;flex:2">Ödemeyi Kaydet</button>
+      <button class="secondary" type="button" id="closeDpDialog">Vazgeç</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="editTreatmentDialog">
+  <h3 style="margin-top:0">İşlem kaydını düzenle</h3>
+  <form id="editTreatmentForm">
+    <label>Hasta adı soyadı *</label><input id="editPatient" required maxlength="100">
+    <div class="row">
+      <div><label>İşlem tarihi *</label><input id="editDate" type="date" required></div>
+      <div><label>İşlem türü *</label><select id="editKind" required></select></div>
+    </div>
+    <div class="row">
+      <div><label>Diş No (FDI)</label><input id="editToothNo" placeholder="Örn. 36"></div>
+      <div><label>Toplam işlem ücreti (TL) *</label><input id="editTotal" type="number" min="0" step="0.01" required></div>
+    </div>
+    <div class="actions" style="margin-top:14px">
+      <button class="primary" type="submit" style="margin-top:0;flex:2">Değişiklikleri kaydet</button>
+      <button class="secondary" type="button" id="closeEditDialog">İptal</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="paymentsHistoryDialog">
+  <h3 style="margin-top:0">Tahsilat Yönetimi & Geçmişi</h3>
+  <div id="historyMeta" class="muted" style="margin-bottom:8px"></div>
+  <div id="historyList"></div>
+  <div id="historyRefundsBox" style="margin-top:12px"></div>
+  <div class="actions" style="margin-top:14px">
+    <button class="secondary" style="width:100%" id="closeHistoryDialog">Kapat</button>
+  </div>
+</dialog>
+
+<dialog id="editPaymentDialog">
+  <h3 style="margin-top:0">✏️ Tahsilatı Düzenle</h3>
+  <div id="editPayTreatmentInfo" style="background:#f4f8f8;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px"></div>
+  <form id="editPaymentForm">
+    <label>Tahsilat tarihi *</label><input id="epDate" type="date" required>
+    <label>Tahsilat tutarı (TL) *</label><input id="epAmount" type="number" min="0.01" step="0.01" required>
+    <label>Ödeme yöntemi *</label><select id="epMethod"><option>Nakit</option><option>Kart</option><option>Havale</option></select>
+    <label>Düzenleme notu (opsiyonel)</label><input id="epNote" placeholder="Örn. Hatalı tutar düzeltmesi">
+    <div class="actions" style="margin-top:14px">
+      <button class="primary" type="submit" style="margin-top:0;flex:2">Değişikliği Kaydet</button>
+      <button class="secondary" type="button" id="closeEditPayDialog">Vazgeç</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="refundPaymentDialog">
+  <h3 style="margin-top:0">💸 İade Kaydı Oluştur</h3>
+  <div id="refundPayInfo" style="background:#fff6f6;border:1px solid #f2cccc;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px"></div>
+  <form id="refundPaymentForm">
+    <label>İade tarihi *</label><input id="refDate" type="date" required>
+    <label>İade edilen tutar (TL) *</label><input id="refAmount" type="number" min="0.01" step="0.01" required>
+    <label>İade yöntemi *</label><select id="refMethod"><option>Nakit</option><option>Kart</option><option>Havale</option></select>
+    <label>İade nedeni</label><input id="refReason" placeholder="Örn. Tedavi iptali / fazla tahsilat">
+    <div class="actions" style="margin-top:14px">
+      <button class="danger" type="submit" style="flex:2;padding:12px">İadeyi Ayrı Kayıt Olarak İşle</button>
+      <button class="secondary" type="button" id="closeRefundDialog">Vazgeç</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="paymentAuditDialog">
+  <h3 style="margin-top:0">📜 Tahsilat Değişiklik Geçmişi</h3>
+  <div id="auditMeta" class="muted" style="margin-bottom:8px"></div>
+  <div id="auditList"></div>
+  <div class="actions" style="margin-top:14px">
+    <button class="secondary" style="width:100%" id="closeAuditDialog">Kapat</button>
+  </div>
+</dialog>
+
+<dialog id="patientDetailDialog">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+    <h3 id="pdTitle" style="margin:0">Hasta Geçmişi</h3>
+    <button type="button" class="secondary hidden" id="pdAddPayTopBtn" style="background:#168b78;color:#fff">+ Tahsilat Ekle</button>
+  </div>
+  <div id="pdSummary" class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px"></div>
+  <div id="pdTreatments"></div>
+  <div class="actions" style="margin-top:14px">
+    <button class="secondary" style="width:100%" id="closePdDialog">Kapat</button>
+  </div>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const EMBEDDED_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBgDURUiegBlt3BhHX_bEF7vurTrXtAHWE",
+  authDomain: "dental-hakedis.firebaseapp.com",
+  databaseURL: "https://dental-hakedis-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "dental-hakedis",
+  storageBucket: "dental-hakedis.firebasestorage.app",
+  messagingSenderId: "197516076013",
+  appId: "1:197516076013:web:4fd0fe5fc506fbb262bde4",
+  measurementId: "G-MHDMBQG5H2"
+};
+
+const $ = id => document.getElementById(id);
+const localDateStr = (d = new Date()) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+const today = () => localDateStr(new Date());
+const money = n => new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(Number(n)||0);
+const fmtDate = s => {
+  if (!s) return '—';
+  const [y, m, d] = s.split('-').map(Number);
+  if (!y || !m || !d) return s;
+  return new Date(y, m - 1, d, 12, 0, 0).toLocaleDateString('tr-TR');
+};
+const fmtDateTime = iso => {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
+};
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const kinds = [
+  'Muayene','Dolgu','Geçici dolgu',
+  'Kanal tedavisi - tek kanal','Kanal tedavisi - iki kanal','Kanal tedavisi - üç kanal','Kanal tedavisi - dört kanal','Retreatment',
+  'Basit diş çekimi','Komplike diş çekimi','Gömülü diş çekimi',
+  'Detertraj','Küretaj','Periodontal bakım',
+  'İmplant','İmplant üstü protez','Zirkonyum kaplama','Metal destekli porselen','E-max','Lamina','Geçici kron','Köprü','Hareketli protez','Total protez',
+  'Beyazlatma','Ortodontik işlem','Apikal rezeksiyon','Kist operasyonu','Diğer'
+];
+
+let data = JSON.parse(localStorage.getItem('dh_data') || '{"treatments":[],"refunds":[],"auditLogs":[],"doctorPayouts":[],"rate":30}');
+function normalizeData(obj) {
+  if (!obj || typeof obj !== 'object') obj = {};
+  if (!Array.isArray(obj.treatments)) obj.treatments = [];
+  if (!Array.isArray(obj.refunds)) obj.refunds = [];
+  if (!Array.isArray(obj.auditLogs)) obj.auditLogs = [];
+  if (!Array.isArray(obj.doctorPayouts)) obj.doctorPayouts = [];
+  if (typeof obj.rate !== 'number') obj.rate = 30;
+  return obj;
+}
+data = normalizeData(data);
+
+let activeTreatmentId = null;
+let periodOffset = 0;
+let period = {from:'', to:''};
+
+const app = initializeApp(EMBEDDED_FIREBASE_CONFIG);
+const fbDb = getDatabase(app);
+const fbAuth = getAuth(app);
+let fbUser = null;
+
+function runAutoBackup(forceType = null) {
+  try {
+    const snapshots = JSON.parse(localStorage.getItem('dh_auto_backups') || '[]');
+    const tStr = today();
+    const now = new Date();
+    const weekKey = `${now.getFullYear()}-W${String(Math.ceil((((now - new Date(now.getFullYear(),0,1)) / 86400000) + new Date(now.getFullYear(),0,1).getDay() + 1) / 7)).padStart(2,'0')}`;
+
+    const hasDaily = snapshots.some(s => s.type === 'Günlük' && s.key === tStr);
+    const hasWeekly = snapshots.some(s => s.type === 'Haftalık' && s.key === weekKey);
+
+    let added = false;
+    if (forceType === 'Manuel' || !hasDaily) {
+      snapshots.unshift({
+        id: crypto.randomUUID(),
+        type: forceType || 'Günlük',
+        key: tStr,
+        createdAt: new Date().toISOString(),
+        count: data.treatments.length,
+        payload: JSON.parse(JSON.stringify(data))
+      });
+      added = true;
+    }
+    if (!hasWeekly) {
+      snapshots.unshift({
+        id: crypto.randomUUID(),
+        type: 'Haftalık',
+        key: weekKey,
+        createdAt: new Date().toISOString(),
+        count: data.treatments.length,
+        payload: JSON.parse(JSON.stringify(data))
+      });
+      added = true;
+    }
+    if (added) {
+      // En fazla 14 günlük + 8 haftalık son 22 yedeği sakla
+      localStorage.setItem('dh_auto_backups', JSON.stringify(snapshots.slice(0, 22)));
+    }
+  } catch (e) {
+    console.warn('Otomatik yedekleme hatası:', e);
+  }
+}
+
+function logAudit(entry) {
+  data.auditLogs.unshift({
+    id: crypto.randomUUID(),
+    timestamp: new Date().toISOString(),
+    ...entry
+  });
+  if (data.auditLogs.length > 500) data.auditLogs = data.auditLogs.slice(0, 500);
+}
+
+function save() {
+  localStorage.setItem('dh_data', JSON.stringify(data));
+  runAutoBackup();
+  if (fbDb && fbUser) {
+    set(ref(fbDb, `users/${fbUser.uid}/dh_data`), data).catch(err => console.error('Bulut kayıt hatası:', err));
+  }
+}
+
+const allPayments = () => data.treatments.flatMap(t => (t.payments||[]).map(p => ({
+  ...p, treatmentId: t.id, patient: t.patient, kind: t.kind, toothNo: t.toothNo
+})));
+
+function setPeriodByOffset(offset = 0) {
+  const d = new Date();
+  let y = d.getFullYear(), m = d.getMonth();
+  if (d.getDate() < 15) m -= 1;
+  m += offset;
+  const from = new Date(y, m, 15, 12, 0, 0);
+  const to = new Date(y, m + 1, 14, 12, 0, 0);
+  $('from').value = localDateStr(from);
+  $('to').value = localDateStr(to);
+  period = { from: $('from').value, to: $('to').value };
+}
+
+function periodPayments() {
+  return allPayments().filter(p => p.date >= period.from && p.date <= period.to);
+}
+
+function periodRefunds() {
+  return (data.refunds || []).filter(r => r.date >= period.from && r.date <= period.to);
+}
+
+function getTreatmentBalance(t) {
+  const total = Number(t.total) || 0;
+  const grossPaid = (t.payments||[]).reduce((s,p) => s + (Number(p.amount)||0), 0);
+  const tRefs = (data.refunds||[]).filter(r => r.treatmentId === t.id);
+  const refunded = tRefs.reduce((s,r) => s + (Number(r.amount)||0), 0);
+  const netPaid = Math.max(0, grossPaid - refunded);
+  const due = Math.max(0, total - netPaid);
+  const grossEarn = (t.payments||[]).reduce((s,p) => s + ((Number(p.amount)||0) * (Number(p.rate)||0) / 100), 0);
+  const refEarn = tRefs.reduce((s,r) => s + ((Number(r.amount)||0) * (Number(r.rate ?? data.rate)||0) / 100), 0);
+  const netEarn = Math.max(0, grossEarn - refEarn);
+  return { total, grossPaid, refunded, netPaid, due, netEarn, refs: tRefs };
+}
+function treatmentNetPaid(t) {
+  return getTreatmentBalance(t).netPaid;
+}
+
+function totals() {
+  const ps = periodPayments();
+  const rs = periodRefunds();
+  const grossCol = ps.reduce((s,p) => s + p.amount, 0);
+  const refundCol = rs.reduce((s,r) => s + r.amount, 0);
+  const col = grossCol - refundCol;
+  const grossEarn = ps.reduce((s,p) => s + (p.amount * p.rate / 100), 0);
+  const refundEarn = rs.reduce((s,r) => s + (r.amount * (r.rate ?? data.rate) / 100), 0);
+  const earn = grossEarn - refundEarn;
+  const trs = data.treatments;
+  return {
+    ps, rs, grossCol, refundCol, col, earn,
+    total: trs.reduce((s,t) => s + t.total, 0),
+    due: trs.reduce((s,t) => s + Math.max(0, t.total - treatmentNetPaid(t)), 0)
+  };
+}
+
+function render() {
+  $('rateInline').textContent = data.rate;
+  $('rate').value = data.rate;
+
+  const uniquePatients = [...new Set(data.treatments.map(t => t.patient.trim()))].sort((a,b) => a.localeCompare(b, 'tr-TR'));
+  $('patientSuggestions').innerHTML = uniquePatients.map(p => `<option value="${esc(p)}">`).join('');
+
+  const x = totals();
+  $('dashEarn').textContent = money(x.earn);
+  $('dashCollected').textContent = money(x.col);
+  $('dashCount').textContent = data.treatments.length;
+  $('dashTotal').textContent = money(x.total);
+  $('dashDue').textContent = money(x.due);
+  $('dashPeriod').textContent = fmtDate(period.from) + ' – ' + fmtDate(period.to);
+
+  $('recentList').innerHTML = data.treatments.slice().sort((a,b) => b.date.localeCompare(a.date)).slice(0,5).map(t => {
+    const paid = treatmentNetPaid(t);
+    const due = Math.max(0, t.total - paid);
+    return `<div class="item">
+      <div class="itemhead">
+        <div><b>${esc(t.patient)}</b> ${t.toothNo ? `<span class="tag done">#${esc(t.toothNo)}</span>` : ''}<div class="muted">${esc(t.kind)} · ${fmtDate(t.date)}</div></div>
+        <div style="text-align:right"><b>${money(t.total)}</b><div class="muted">${due > 0 ? `<span style="color:var(--red)">Kalan: ${money(due)}</span>` : 'Ödendi'}</div></div>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty">Henüz kayıt yok.</div>';
+
+  renderPayoutLedger();
+  renderRecords();
+  renderPatients();
+  renderCollectionsFeed();
+  renderReport();
+  renderAutoBackups();
+}
+
+function renderPayoutLedger() {
+  const totalNetEarned = data.treatments.reduce((s, t) => s + getTreatmentBalance(t).netEarn, 0);
+  const payouts = (data.doctorPayouts || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const totalPaidToDoctor = payouts.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const remainingFromClinic = Math.max(0, totalNetEarned - totalPaidToDoctor);
+  const pct = totalNetEarned > 0 ? Math.min(100, (totalPaidToDoctor / totalNetEarned) * 100) : 0;
+
+  $('plEarned').textContent = money(totalNetEarned);
+  $('plPaid').textContent = money(totalPaidToDoctor);
+  $('plRemaining').textContent = money(remainingFromClinic);
+  $('plProgressBar').style.width = pct.toFixed(1) + '%';
+  $('plPercentText').textContent = `Ödeme oranı %${pct.toFixed(1).replace('.', ',')}`;
+
+  const listEl = $('plMovementsList');
+  if (payouts.length === 0) {
+    listEl.innerHTML = `<div class="muted" style="font-size:12.5px">Henüz klinikten alınan hakediş ödemesi kaydedilmedi. Kalan: <b>${money(remainingFromClinic)}</b></div>`;
+  } else {
+    listEl.innerHTML = payouts.map(p => `
+      <div class="pay-row" style="padding:7px 9px">
+        <div>
+          <b>${fmtDate(p.date)} – ${money(p.amount)}</b> <span class="muted">(${esc(p.method || 'Havale')})</span>
+          ${p.note ? `<div class="muted" style="font-size:11.5px">${esc(p.note)}</div>` : ''}
+        </div>
+        <button class="danger" style="padding:4px 8px;font-size:11.5px" onclick="window.deleteDoctorPayout('${p.id}')">Sil</button>
+      </div>
+    `).join('') + `<div style="margin-top:7px;font-size:13px;color:var(--red);font-weight:700">• Kalan – ${money(remainingFromClinic)}</div>`;
+  }
+}
+
+$('openPayoutModalBtn').onclick = () => {
+  $('dpDate').value = today();
+  $('dpAmount').value = '';
+  $('dpNote').value = '';
+  $('doctorPayoutDialog').showModal();
+};
+$('closeDpDialog').onclick = () => $('doctorPayoutDialog').close();
+
+$('doctorPayoutForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const amt = Number($('dpAmount').value);
+  if (!Number.isFinite(amt) || amt <= 0) {
+    alert('Geçerli bir ödeme tutarı girin.');
+    return;
+  }
+  data.doctorPayouts.push({
+    id: crypto.randomUUID(),
+    date: $('dpDate').value,
+    amount: amt,
+    method: $('dpMethod').value,
+    note: $('dpNote').value.trim()
+  });
+  save();
+  $('doctorPayoutDialog').close();
+  render();
+});
+
+window.deleteDoctorPayout = (id) => {
+  if (confirm('Bu hakediş ödeme hareketi silinsin mi?')) {
+    data.doctorPayouts = (data.doctorPayouts || []).filter(p => p.id !== id);
+    save();
+    render();
+  }
+};
+
+function renderCollectionsFeed() {
+  const box = $('collectionsFeedList');
+  if (!box) return;
+  const q = ($('colSearch')?.value || '').toLocaleLowerCase('tr-TR');
+  const typeF = $('colTypeFilter')?.value || 'all';
+
+  const feed = [
+    ...allPayments().map(p => ({ ...p, entryType: 'payment' })),
+    ...(data.refunds || []).map(r => ({ ...r, entryType: 'refund' }))
+  ].filter(item => {
+    if (typeF !== 'all' && item.entryType !== typeF) return false;
+    return (item.patient + ' ' + item.kind + ' ' + (item.method || '')).toLocaleLowerCase('tr-TR').includes(q);
+  }).sort((a, b) => b.date.localeCompare(a.date));
+
+  box.innerHTML = feed.map(item => {
+    if (item.entryType === 'refund') {
+      return `<div class="item" style="background:#fff9f9;padding:10px;border-radius:10px;margin:6px 0">
+        <div class="itemhead">
+          <div>
+            <span class="tag due">İADE KAYDI</span> <b>${esc(item.patient)}</b>
+            <div class="muted">İşlem: <b>${esc(item.kind)}</b> · ${fmtDate(item.date)} · ${esc(item.method)}${item.reason ? ' · ' + esc(item.reason) : ''}</div>
+          </div>
+          <div style="text-align:right">
+            <b style="color:var(--red)">-${money(item.amount)}</b>
+            <div><button class="danger" style="padding:3px 7px;font-size:11px;margin-top:4px" onclick="window.deleteRefund('${item.id}', '${item.treatmentId}')">Sil</button></div>
+          </div>
+        </div>
+      </div>`;
+    }
+    return `<div class="item">
+      <div class="itemhead">
+        <div>
+          <b>${esc(item.patient)}</b> ${item.toothNo ? `<span class="tag done">#${esc(item.toothNo)}</span>` : ''}
+          <div class="muted">İşlem: <b>${esc(item.kind)}</b> · ${fmtDate(item.date)} · ${esc(item.method)}</div>
+        </div>
+        <div style="text-align:right">
+          <b>${money(item.amount)}</b>
+          <div class="muted">Hak ediş ${money(item.amount * item.rate / 100)}</div>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:6px">
+        <button class="secondary" style="padding:4px 8px;font-size:12px" onclick="window.openEditPayment('${item.treatmentId}', '${item.id}')">✏️ Düzenle</button>
+        <button class="secondary" style="padding:4px 8px;font-size:12px;background:#fff4e6;color:#9a5408" onclick="window.openRefundPayment('${item.treatmentId}', '${item.id}')">💸 İade Et</button>
+        <button class="secondary" style="padding:4px 8px;font-size:12px" onclick="window.openPaymentAudit('${item.treatmentId}', '${item.id}')">📜 Geçmiş</button>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty">Kayıt bulunamadı.</div>';
+}
+
+$('colSearch')?.addEventListener('input', renderCollectionsFeed);
+$('colTypeFilter')?.addEventListener('change', renderCollectionsFeed);
+
+function renderRecords() {
+  const q = $('search').value.toLocaleLowerCase('tr-TR');
+  const statusFilter = $('filterStatus').value;
+
+  const ts = data.treatments.filter(t => {
+    const { due } = getTreatmentBalance(t);
+    if (statusFilter === 'due' && due <= 0.001) return false;
+    if (statusFilter === 'paid' && due > 0.001) return false;
+    return (t.patient + ' ' + t.kind + ' ' + (t.toothNo||'')).toLocaleLowerCase('tr-TR').includes(q);
+  }).sort((a,b) => b.date.localeCompare(a.date));
+
+  $('recordList').innerHTML = ts.map(t => {
+    const grossPaid = (t.payments||[]).reduce((s,p) => s + p.amount, 0);
+    const tRefs = (data.refunds||[]).filter(r => r.treatmentId === t.id);
+    const refSum = tRefs.reduce((s,r) => s + r.amount, 0);
+    const paid = Math.max(0, grossPaid - refSum);
+    const due = Math.max(0, t.total - paid);
+    const grossEarn = (t.payments||[]).reduce((s,p) => s + (p.amount * p.rate / 100), 0);
+    const refEarn = tRefs.reduce((s,r) => s + (r.amount * (r.rate ?? data.rate) / 100), 0);
+    const earn = Math.max(0, grossEarn - refEarn);
+
+    return `<div class="item">
+      <div class="itemhead">
+        <div>
+          <b>${esc(t.patient)}</b> ${t.toothNo ? `<span class="tag done">#${esc(t.toothNo)}</span>` : ''}
+          <div class="muted">${esc(t.kind)} · ${fmtDate(t.date)}</div>
+        </div>
+        <span class="tag ${due > 0 ? 'due' : ''}">${money(t.total)}</span>
+      </div>
+      <div class="muted" style="margin-top:6px">
+        Net Tahsilat: <b style="color:#18292f">${money(paid)}</b> ${refSum > 0 ? `<span style="color:var(--red)">(İade: -${money(refSum)})</span>` : ''} · 
+        Kalan: <b style="color:${due > 0 ? 'var(--red)' : 'var(--teal)'}">${money(due)}</b> · 
+        Hak ediş: <b style="color:var(--teal)">${money(earn)}</b>
+      </div>
+      <div class="actions">
+        ${due > 0.001 ? `<button class="secondary" onclick="window.addPayment('${t.id}')">+ Tahsilat Ekle</button>` : ''}
+        <button class="secondary" onclick="window.openEditTreatment('${t.id}')">✏️ Düzenle</button>
+        <button class="warn" onclick="window.openPaymentsHistory('${t.id}')">💳 Tahsilatlar (${(t.payments||[]).length}${tRefs.length ? ' · '+tRefs.length+' İade' : ''})</button>
+        <button class="danger" onclick="window.deleteTreatment('${t.id}')">Sil</button>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty">Filtreye uygun işlem kaydı bulunamadı.</div>';
+}
+
+function renderPatients() {
+  const q = $('patientSearch').value.toLocaleLowerCase('tr-TR');
+  const map = new Map();
+
+  data.treatments.forEach(t => {
+    const key = t.patient.trim().toLocaleLowerCase('tr-TR');
+    if (!map.has(key)) {
+      map.set(key, { name: t.patient.trim(), treatments: [], total: 0, paid: 0, refunded: 0, due: 0, earn: 0, lastDate: t.date });
+    }
+    const entry = map.get(key);
+    const bal = getTreatmentBalance(t);
+    entry.treatments.push(t);
+    entry.total += bal.total;
+    entry.paid += bal.netPaid;
+    entry.refunded += bal.refunded;
+    entry.due += bal.due;
+    entry.earn += bal.netEarn;
+    if (t.date > entry.lastDate) entry.lastDate = t.date;
+  });
+
+  const list = [...map.values()]
+    .filter(p => p.name.toLocaleLowerCase('tr-TR').includes(q))
+    .sort((a,b) => a.name.localeCompare(b.name, 'tr-TR', { sensitivity: 'base' }));
+
+  $('patientList').innerHTML = list.map(p => {
+    const due = p.due;
+    const safeName = esc(p.name.replace(/'/g, "\\'"));
+    return `<div class="patient-card" style="cursor:pointer" onclick="window.openPatientDetail('${safeName}')">
+      <div class="itemhead">
+        <div>
+          <b style="font-size:16px">${esc(p.name)}</b>
+          <div class="muted">${p.treatments.length} işlem · Son ziyaret: ${fmtDate(p.lastDate)}</div>
+        </div>
+        <span class="tag ${due > 0.001 ? 'due' : 'done'}">${due > 0.001 ? 'Borç: ' + money(due) : 'Borcu Yok'}</span>
+      </div>
+      <div class="muted" style="margin-top:8px">
+        Toplam Tedavi: <b>${money(p.total)}</b> · Net Ödenen: <b>${money(p.paid)}</b>${p.refunded > 0 ? ` <span style="color:var(--red)">(İade: -${money(p.refunded)})</span>` : ''} · Hak Edişin: <b style="color:var(--teal)">${money(p.earn)}</b>
+      </div>
+      <div class="actions">
+        <button class="secondary" onclick="event.stopPropagation();window.openPatientDetail('${safeName}')">📋 Ayrıntılı Geçmişi Gör</button>
+        <button class="secondary" style="background:#e3f4ef;color:#0f5c4e" onclick="event.stopPropagation();window.openPatientPayment('${safeName}')">+ Tahsilat / Yeni İşlem</button>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty">Henüz hasta kaydı bulunmuyor.</div>';
+}
+
+let activeReportTab = 'period';
+
+function renderReport() {
+  const x = totals();
+  $('rCollected').textContent = money(x.col);
+  $('rEarn').textContent = money(x.earn);
+  $('rRefunds').textContent = money(x.refundCol);
+  $('rDue').textContent = money(x.due);
+
+  $('reportMethods').innerHTML = '<b>Ödeme yöntemi dağılımı (Net Dönem)</b><div class="muted" style="margin-top:6px">' +
+    ['Nakit','Kart','Havale'].map(m => {
+      const pSum = x.ps.filter(p => p.method === m).reduce((s,p) => s + p.amount, 0);
+      const rSum = x.rs.filter(r => r.method === m).reduce((s,r) => s + r.amount, 0);
+      return m + ': ' + money(pSum - rSum);
+    }).join(' · ') + '</div>';
+
+  if (activeReportTab === 'period') {
+    $('reportDynamicTitle').textContent = `Maaş Dönemi Dökümü (${fmtDate(period.from)} – ${fmtDate(period.to)})`;
+    const combined = [
+      ...x.ps.map(p => ({ ...p, entryType: 'payment' })),
+      ...x.rs.map(r => ({ ...r, entryType: 'refund' }))
+    ].sort((a,b) => a.date.localeCompare(b.date));
+
+    $('reportList').innerHTML = combined.map(item => {
+      if (item.entryType === 'refund') {
+        const refEarn = item.amount * (item.rate ?? data.rate) / 100;
+        return `<div class="item" style="background:#fff9f9;padding:10px;border-radius:10px;margin:4px 0">
+          <div class="itemhead">
+            <div><span class="tag due">İADE KAYDI</span> <b>${esc(item.patient)}</b><div class="muted">İşlem: ${esc(item.kind)} · ${fmtDate(item.date)} · ${esc(item.method)}${item.reason ? ' · ' + esc(item.reason) : ''}</div></div>
+            <div style="text-align:right"><b style="color:var(--red)">-${money(item.amount)}</b><div class="muted" style="color:var(--red)">Hak ediş -${money(refEarn)}</div></div>
+          </div>
+        </div>`;
+      }
+      return `<div class="item">
+        <div class="itemhead">
+          <div><b>${esc(item.patient)}</b> ${item.toothNo ? `<span class="tag done">#${esc(item.toothNo)}</span>` : ''}<div class="muted">İşlem: ${esc(item.kind)} · ${fmtDate(item.date)} · ${esc(item.method)}</div></div>
+          <div style="text-align:right"><b>${money(item.amount)}</b><div class="muted">Hak ediş ${money(item.amount * item.rate / 100)}</div></div>
+        </div>
+      </div>`;
+    }).join('') || '<div class="empty">Bu tarih aralığında tahsilat veya iade bulunamadı.</div>';
+  } else if (activeReportTab === 'collections') {
+    $('reportDynamicTitle').textContent = 'Tüm Tahsilatlar ve Ayrı İade Kayıtları';
+    const allItems = [
+      ...allPayments().map(p => ({ ...p, entryType: 'payment' })),
+      ...(data.refunds || []).map(r => ({ ...r, entryType: 'refund' }))
+    ].sort((a,b) => b.date.localeCompare(a.date));
+
+    $('reportList').innerHTML = allItems.map(item => {
+      if (item.entryType === 'refund') {
+        return `<div class="item" style="background:#fff9f9;padding:10px;border-radius:10px;margin:4px 0">
+          <div class="itemhead">
+            <div><span class="tag due">İADE</span> <b>${esc(item.patient)}</b><div class="muted">Ait Olduğu İşlem: <b>${esc(item.kind)}</b> · ${fmtDate(item.date)} · ${esc(item.method)}</div></div>
+            <div style="text-align:right"><b style="color:var(--red)">-${money(item.amount)}</b></div>
+          </div>
+        </div>`;
+      }
+      return `<div class="item">
+        <div class="itemhead">
+          <div><b>${esc(item.patient)}</b> ${item.toothNo ? `<span class="tag done">#${esc(item.toothNo)}</span>` : ''}<div class="muted">Ait Olduğu İşlem: <b>${esc(item.kind)}</b> · ${fmtDate(item.date)} · ${esc(item.method)}</div></div>
+          <div style="text-align:right"><b>${money(item.amount)}</b><div class="muted">Hak ediş ${money(item.amount * item.rate / 100)}</div></div>
+        </div>
+      </div>`;
+    }).join('') || '<div class="empty">Henüz tahsilat kaydı yok.</div>';
+  } else if (activeReportTab === 'patients') {
+    $('reportDynamicTitle').textContent = 'Hasta Bazlı Finansal Rapor (A–Z)';
+    const map = new Map();
+    data.treatments.forEach(t => {
+      const k = t.patient.trim().toLocaleLowerCase('tr-TR');
+      if (!map.has(k)) map.set(k, { name: t.patient.trim(), count: 0, total: 0, paid: 0, refund: 0, earn: 0 });
+      const e = map.get(k);
+      e.count += 1;
+      e.total += t.total;
+      const gPaid = (t.payments||[]).reduce((s,p) => s + p.amount, 0);
+      const rSum = (data.refunds||[]).filter(r => r.treatmentId === t.id).reduce((s,r) => s + r.amount, 0);
+      e.paid += Math.max(0, gPaid - rSum);
+      e.refund += rSum;
+      e.earn += Math.max(0, (t.payments||[]).reduce((s,p) => s + p.amount * p.rate / 100, 0) - (data.refunds||[]).filter(r => r.treatmentId === t.id).reduce((s,r) => s + r.amount * (r.rate ?? data.rate) / 100, 0));
+    });
+    const list = [...map.values()].sort((a,b) => a.name.localeCompare(b.name, 'tr-TR'));
+    $('reportList').innerHTML = list.map(p => {
+      const due = Math.max(0, p.total - p.paid);
+      return `<div class="item">
+        <div class="itemhead">
+          <div><b>${esc(p.name)}</b><div class="muted">${p.count} işlem · Toplam: ${money(p.total)} · Net Ödenen: ${money(p.paid)}${p.refund > 0 ? ' (İade: -'+money(p.refund)+')' : ''}</div></div>
+          <div style="text-align:right"><b style="color:var(--teal)">Hak ediş: ${money(p.earn)}</b><div class="muted">${due > 0 ? '<span style="color:var(--red)">Kalan: '+money(due)+'</span>' : 'Borcu Yok'}</div></div>
+        </div>
+      </div>`;
+    }).join('') || '<div class="empty">Hasta verisi bulunamadı.</div>';
+  } else if (activeReportTab === 'procedures') {
+    $('reportDynamicTitle').textContent = 'İşlem Türü Bazlı Rapor';
+    const map = new Map();
+    data.treatments.forEach(t => {
+      const k = t.kind;
+      if (!map.has(k)) map.set(k, { kind: k, count: 0, total: 0, paid: 0, earn: 0 });
+      const e = map.get(k);
+      e.count += 1;
+      e.total += t.total;
+      const netP = treatmentNetPaid(t);
+      e.paid += netP;
+      e.earn += Math.max(0, (t.payments||[]).reduce((s,p) => s + p.amount * p.rate / 100, 0) - (data.refunds||[]).filter(r => r.treatmentId === t.id).reduce((s,r) => s + r.amount * (r.rate ?? data.rate) / 100, 0));
+    });
+    const list = [...map.values()].sort((a,b) => b.total - a.total);
+    $('reportList').innerHTML = list.map(item => `<div class="item">
+      <div class="itemhead">
+        <div><b>${esc(item.kind)}</b> <span class="tag done">${item.count} adet</span><div class="muted">Toplam Tutar: ${money(item.total)} · Tahsil Edilen: ${money(item.paid)}</div></div>
+        <div style="text-align:right"><b style="color:var(--teal)">${money(item.earn)}</b><div class="muted">Hak ediş</div></div>
+      </div>
+    </div>`).join('') || '<div class="empty">İşlem verisi bulunamadı.</div>';
+  }
+}
+
+document.querySelectorAll('#reportTypeTabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#reportTypeTabs button').forEach(b => {
+      b.style.background = '#eaf2f2';
+      b.style.color = 'var(--navy)';
+    });
+    btn.style.background = 'var(--navy)';
+    btn.style.color = '#fff';
+    activeReportTab = btn.dataset.rep;
+    renderReport();
+  });
+});
+
+function renderSelectedPaymentInfo(selectedVal, patientName) {
+  const key = patientName.trim().toLocaleLowerCase('tr-TR');
+  const dueTreatments = data.treatments
+    .filter(x => x.patient.trim().toLocaleLowerCase('tr-TR') === key)
+    .map(x => {
+      const bal = getTreatmentBalance(x);
+      return { ...x, paidAmt: bal.netPaid, refundedAmt: bal.refunded, dueAmt: bal.due };
+    })
+    .filter(x => x.dueAmt > 0.001)
+    .sort((a,b) => b.date.localeCompare(a.date));
+
+  const qpBox = $('quickNewProcBox');
+  if (selectedVal === '__NEW_TREATMENT__') {
+    activeTreatmentId = '__NEW_TREATMENT__';
+    qpBox.classList.remove('hidden');
+    $('qpDate').value = today();
+    $('qpTooth').value = '';
+    $('qpTotal').value = '';
+    $('paymentPatient').innerHTML = `
+      <div style="font-size:15px;font-weight:750;color:var(--navy)">${esc(patientName)}</div>
+      <div class="muted" style="margin-top:2px">Bu hasta için yukarıda yeni bir işlem oluşturulacak ve girdiğiniz tahsilat doğrudan bu yeni işleme kaydedilecektir.</div>
+    `;
+    $('newPayAmount').value = '';
+    $('fillRemainingBtn').onclick = () => {
+      const qpTot = Number($('qpTotal').value) || 0;
+      if (qpTot > 0) $('newPayAmount').value = qpTot.toFixed(2);
+    };
+    return;
+  }
+
+  qpBox.classList.add('hidden');
+
+  if (selectedVal === '__ALL_DUE__') {
+    activeTreatmentId = '__ALL_DUE__';
+    const sumTotal = dueTreatments.reduce((s,x) => s + x.total, 0);
+    const sumPaid = dueTreatments.reduce((s,x) => s + x.paidAmt, 0);
+    const sumDue = dueTreatments.reduce((s,x) => s + x.dueAmt, 0);
+    $('paymentPatient').innerHTML = `
+      <div style="font-size:15px;font-weight:750;color:var(--navy)">${esc(patientName)}</div>
+      <div style="margin-top:2px"><b>Kapsam:</b> Kalan borcu olan tüm işlemler (${dueTreatments.length} adet işlem)</div>
+      <div class="muted" style="font-size:12px;margin-top:2px">${dueTreatments.map(x => `• ${esc(x.kind)} (${fmtDate(x.date)}): Kalan ${money(x.dueAmt)}`).join('<br>')}</div>
+      <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap">
+        <span>Toplam: <b>${money(sumTotal)}</b></span>
+        <span>Net Ödenen: <b style="color:var(--teal)">${money(sumPaid)}</b></span>
+        <span>Toplam Kalan: <b style="color:var(--red)">${money(sumDue)}</b></span>
+      </div>
+    `;
+    $('newPayAmount').value = sumDue.toFixed(2);
+    $('fillRemainingBtn').onclick = () => { $('newPayAmount').value = sumDue.toFixed(2); };
+    return;
+  }
+
+  activeTreatmentId = selectedVal;
+  const t = data.treatments.find(x => x.id === selectedVal);
+  if (!t) return;
+  const bal = getTreatmentBalance(t);
+  $('paymentPatient').innerHTML = `
+    <div style="font-size:15px;font-weight:750;color:var(--navy)">${esc(t.patient)}</div>
+    <div style="margin-top:2px"><b>İşlem:</b> ${esc(t.kind)} ${t.toothNo ? `<span class="tag done">#${esc(t.toothNo)}</span>` : ''}</div>
+    <div><b>İşlem Tarihi:</b> ${fmtDate(t.date)}</div>
+    <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap">
+      <span>Toplam: <b>${money(t.total)}</b></span>
+      <span>Net Ödenen: <b style="color:var(--teal)">${money(bal.netPaid)}</b>${bal.refunded > 0 ? ` <span style="color:var(--red)">(İade: -${money(bal.refunded)})</span>` : ''}</span>
+      <span>Kalan: <b style="color:${bal.due > 0.001 ? 'var(--red)' : 'var(--teal)'}">${money(bal.due)}</b></span>
+    </div>
+  `;
+  $('newPayAmount').value = bal.due > 0.001 ? bal.due.toFixed(2) : '';
+  $('fillRemainingBtn').onclick = () => { $('newPayAmount').value = bal.due.toFixed(2); };
+}
+
+window.openPatientPayment = (patientName, preselectTreatmentId = null) => {
+  if ($('patientDetailDialog').open) $('patientDetailDialog').close();
+  const key = patientName.trim().toLocaleLowerCase('tr-TR');
+  const dueTreatments = data.treatments
+    .filter(x => x.patient.trim().toLocaleLowerCase('tr-TR') === key)
+    .map(x => {
+      const bal = getTreatmentBalance(x);
+      return { ...x, paidAmt: bal.netPaid, dueAmt: bal.due };
+    })
+    .filter(x => x.dueAmt > 0.001)
+    .sort((a,b) => b.date.localeCompare(a.date));
+
+  const selBox = $('payTreatmentSelectBox');
+  const sel = $('payTreatmentSelect');
+
+  selBox.classList.remove('hidden');
+  const totalAllDue = dueTreatments.reduce((s,x) => s + x.dueAmt, 0);
+  sel.innerHTML = dueTreatments.map(x =>
+    `<option value="${x.id}">${esc(x.kind)} ${x.toothNo ? '(#'+esc(x.toothNo)+') ' : ''}· ${fmtDate(x.date)} (Kalan: ${money(x.dueAmt)})</option>`
+  ).join('')
+  + (dueTreatments.length > 1 ? `<option value="__ALL_DUE__">★ Tüm Kalan İşlemler (${dueTreatments.length} işlem · Toplam Kalan: ${money(totalAllDue)})</option>` : '')
+  + `<option value="__NEW_TREATMENT__">+ Farklı Yeni İşlem Ekle ve Tahsilat Al</option>`;
+
+  const initialId = (preselectTreatmentId && dueTreatments.some(x => x.id === preselectTreatmentId))
+    ? preselectTreatmentId
+    : (dueTreatments.length > 0 ? dueTreatments[0].id : '__NEW_TREATMENT__');
+
+  sel.value = initialId;
+  sel.onchange = () => renderSelectedPaymentInfo(sel.value, patientName);
+
+  $('newPayDate').value = today();
+  renderSelectedPaymentInfo(initialId, patientName);
+  $('paymentDialog').dataset.patientName = patientName;
+  $('paymentDialog').showModal();
+};
+
+window.addPayment = (id) => {
+  const t = data.treatments.find(x => x.id === id);
+  if (!t) return;
+  window.openPatientPayment(t.patient, id);
+};
+
+window.openEditTreatment = (id) => {
+  activeTreatmentId = id;
+  const t = data.treatments.find(x => x.id === id);
+  if (!t) return;
+  $('editPatient').value = t.patient;
+  $('editDate').value = t.date;
+  $('editKind').value = t.kind;
+  $('editToothNo').value = t.toothNo || '';
+  $('editTotal').value = t.total;
+  $('editTreatmentDialog').showModal();
+};
+
+$('editTreatmentForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = data.treatments.find(x => x.id === activeTreatmentId);
+  if (!t) return;
+  const newTotal = Number($('editTotal').value);
+  const alreadyPaid = getTreatmentBalance(t).netPaid;
+
+  if (newTotal < alreadyPaid - 0.001) {
+    alert(`Yeni toplam tutar (${money(newTotal)}), şimdiye kadar tahsil edilen tutardan (${money(alreadyPaid)}) düşük olamaz.`);
+    return;
+  }
+
+  t.patient = $('editPatient').value.trim();
+  t.date = $('editDate').value;
+  t.kind = $('editKind').value;
+  t.toothNo = $('editToothNo').value.trim();
+  t.total = newTotal;
+
+  save();
+  $('editTreatmentDialog').close();
+  render();
+});
+
+window.openPaymentsHistory = (id) => {
+  if ($('patientDetailDialog').open) $('patientDetailDialog').close();
+  activeTreatmentId = id;
+  const t = data.treatments.find(x => x.id === id);
+  if (!t) return;
+
+  const grossPaid = (t.payments||[]).reduce((s,p) => s + p.amount, 0);
+  const tRefs = (data.refunds||[]).filter(r => r.treatmentId === t.id);
+  const refSum = tRefs.reduce((s,r) => s + r.amount, 0);
+  const netPaid = Math.max(0, grossPaid - refSum);
+
+  $('historyMeta').innerHTML = `
+    <div style="background:#f4f8f8;padding:9px;border-radius:10px;border:1px solid var(--line)">
+      <b>${esc(t.patient)}</b> · <span class="tag done">${esc(t.kind)} ${t.toothNo ? '#'+esc(t.toothNo) : ''}</span>
+      <div style="margin-top:4px">Toplam: <b>${money(t.total)}</b> | Net Ödenen: <b style="color:var(--teal)">${money(netPaid)}</b> | Kalan: <b style="color:var(--red)">${money(Math.max(0, t.total - netPaid))}</b></div>
+    </div>
+  `;
+
+  if (!t.payments || t.payments.length === 0) {
+    $('historyList').innerHTML = '<div class="empty">Bu işleme ait tahsilat kaydı yok.</div>';
+  } else {
+    $('historyList').innerHTML = t.payments.map(p => {
+      const logCount = (data.auditLogs||[]).filter(l => l.paymentId === p.id).length;
+      return `
+      <div class="pay-row" style="flex-direction:column;align-items:stretch">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div>
+            <b>${money(p.amount)}</b> <span class="muted">(${esc(p.method)})</span>
+            <div class="muted" style="font-size:12px">İşlem: <b>${esc(t.kind)}</b> · Tarih: ${fmtDate(p.date)} · Hak ediş: ${money(p.amount * p.rate / 100)}</div>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:7px">
+          <button class="secondary" style="padding:5px 9px;font-size:12px" onclick="window.openEditPayment('${t.id}', '${p.id}')">✏️ Düzenle</button>
+          <button class="secondary" style="padding:5px 9px;font-size:12px;background:#fff4e6;color:#9a5408" onclick="window.openRefundPayment('${t.id}', '${p.id}')">💸 İade Et</button>
+          <button class="secondary" style="padding:5px 9px;font-size:12px" onclick="window.openPaymentAudit('${t.id}', '${p.id}')">📜 Geçmiş (${logCount})</button>
+          <button class="danger" style="padding:5px 9px;font-size:12px" onclick="window.revertPayment('${t.id}', '${p.id}')">↩️ Geri Al</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  if (tRefs.length > 0) {
+    $('historyRefundsBox').innerHTML = `<b style="font-size:13px;color:var(--red)">Ayrı Kaydedilen İadeler (${tRefs.length})</b>` + tRefs.map(r => `
+      <div class="pay-row" style="background:#fff6f6;border-color:#f2cccc">
+        <div>
+          <b style="color:var(--red)">-${money(r.amount)}</b> <span class="muted">(${esc(r.method)})</span>
+          <div class="muted" style="font-size:12px">İade Tarihi: ${fmtDate(r.date)} · İşlem: ${esc(t.kind)}${r.reason ? ' · ' + esc(r.reason) : ''}</div>
+        </div>
+        <button class="danger" style="padding:4px 8px;font-size:12px" onclick="window.deleteRefund('${r.id}', '${t.id}')">Sil</button>
+      </div>
+    `).join('');
+  } else {
+    $('historyRefundsBox').innerHTML = '';
+  }
+
+  $('paymentsHistoryDialog').showModal();
+};
+
+let editingPaymentCtx = null;
+
+window.openEditPayment = (treatmentId, paymentId) => {
+  const t = data.treatments.find(x => x.id === treatmentId);
+  if (!t) return;
+  const p = (t.payments||[]).find(x => x.id === paymentId);
+  if (!p) return;
+
+  editingPaymentCtx = { treatmentId, paymentId };
+  $('editPayTreatmentInfo').innerHTML = `
+    <div><b>Hasta:</b> ${esc(t.patient)}</div>
+    <div><b>Ait Olduğu İşlem:</b> ${esc(t.kind)} ${t.toothNo ? '(#'+esc(t.toothNo)+')' : ''} · İşlem Tutarı: ${money(t.total)}</div>
+    <div class="muted" style="font-size:12px;margin-top:3px">Mevcut Kayıt: ${fmtDate(p.date)} · ${money(p.amount)} (${esc(p.method)})</div>
+  `;
+  $('epDate').value = p.date;
+  $('epAmount').value = p.amount;
+  $('epMethod').value = p.method;
+  $('epNote').value = '';
+  $('paymentsHistoryDialog').close();
+  $('editPaymentDialog').showModal();
+};
+
+$('editPaymentForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!editingPaymentCtx) return;
+  const { treatmentId, paymentId } = editingPaymentCtx;
+  const t = data.treatments.find(x => x.id === treatmentId);
+  if (!t) return;
+  const p = (t.payments||[]).find(x => x.id === paymentId);
+  if (!p) return;
+
+  const newDate = $('epDate').value;
+  const newAmount = Number($('epAmount').value);
+  const newMethod = $('epMethod').value;
+  const note = $('epNote').value.trim();
+
+  if (!Number.isFinite(newAmount) || newAmount <= 0) {
+    alert('Geçerli bir tahsilat tutarı girin.');
+    return;
+  }
+
+  const otherGross = (t.payments||[]).filter(x => x.id !== paymentId).reduce((s,x) => s + x.amount, 0);
+  const refundedSum = getTreatmentBalance(t).refunded;
+  const otherPaid = Math.max(0, otherGross - refundedSum);
+  if (otherPaid + newAmount > t.total + 0.001) {
+    alert(`Düzenlenen tutar ile birlikte toplam tahsilat (${money(otherPaid + newAmount)}), işlem ücretini (${money(t.total)}) aşamaz.`);
+    return;
+  }
+
+  const oldSnap = { date: p.date, amount: p.amount, method: p.method };
+  const newSnap = { date: newDate, amount: newAmount, method: newMethod };
+
+  p.date = newDate;
+  p.amount = newAmount;
+  p.method = newMethod;
+
+  logAudit({
+    action: 'TAHSİLAT DÜZENLENDİ',
+    treatmentId: t.id,
+    paymentId: p.id,
+    patient: t.patient,
+    kind: t.kind,
+    oldValue: oldSnap,
+    newValue: newSnap,
+    note
+  });
+
+  save();
+  $('editPaymentDialog').close();
+  render();
+  window.openPaymentsHistory(treatmentId);
+});
+
+let refundCtx = null;
+
+window.openRefundPayment = (treatmentId, paymentId) => {
+  const t = data.treatments.find(x => x.id === treatmentId);
+  if (!t) return;
+  const p = (t.payments||[]).find(x => x.id === paymentId);
+  if (!p) return;
+
+  refundCtx = { treatmentId, paymentId, rate: p.rate };
+  $('refundPayInfo').innerHTML = `
+    <div><b>Hasta:</b> ${esc(t.patient)}</div>
+    <div><b>Ait Olduğu İşlem:</b> ${esc(t.kind)} ${t.toothNo ? '(#'+esc(t.toothNo)+')' : ''}</div>
+    <div><b>Referans Tahsilat:</b> ${fmtDate(p.date)} · ${money(p.amount)} (${esc(p.method)})</div>
+    <div class="muted" style="font-size:12px;margin-top:4px">Bu işlem orijinal tahsilatı silmez; iade edilen tutarı ayrı bir <b>İade Kaydı</b> olarak işler ve kalan borcu günceller.</div>
+  `;
+  $('refDate').value = today();
+  $('refAmount').value = p.amount;
+  $('refMethod').value = p.method;
+  $('refReason').value = '';
+  $('paymentsHistoryDialog').close();
+  $('refundPaymentDialog').showModal();
+};
+
+$('refundPaymentForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!refundCtx) return;
+  const { treatmentId, paymentId, rate } = refundCtx;
+  const t = data.treatments.find(x => x.id === treatmentId);
+  if (!t) return;
+
+  const rDate = $('refDate').value;
+  const rAmount = Number($('refAmount').value);
+  const rMethod = $('refMethod').value;
+  const rReason = $('refReason').value.trim();
+
+  const currentNetPaid = treatmentNetPaid(t);
+  if (!Number.isFinite(rAmount) || rAmount <= 0 || rAmount > currentNetPaid + 0.001) {
+    alert(`İade tutarı 0'dan büyük olmalı ve işlemin net tahsilat tutarını (${money(currentNetPaid)}) aşmamalıdır.`);
+    return;
+  }
+
+  const refObj = {
+    id: crypto.randomUUID(),
+    treatmentId: t.id,
+    paymentId,
+    patient: t.patient,
+    kind: t.kind,
+    toothNo: t.toothNo || '',
+    date: rDate,
+    amount: rAmount,
+    method: rMethod,
+    reason: rReason,
+    rate: Number(rate ?? data.rate)
+  };
+  data.refunds.push(refObj);
+
+  logAudit({
+    action: 'İADE KAYDI OLUŞTURULDU',
+    treatmentId: t.id,
+    paymentId,
+    patient: t.patient,
+    kind: t.kind,
+    oldValue: null,
+    newValue: { date: rDate, amount: rAmount, method: rMethod },
+    note: rReason || 'İade edildi'
+  });
+
+  save();
+  $('refundPaymentDialog').close();
+  render();
+  window.openPaymentsHistory(treatmentId);
+});
+
+window.deleteRefund = (refundId, treatmentId) => {
+  if (confirm('Bu iade kaydı silinsin mi?')) {
+    data.refunds = (data.refunds||[]).filter(r => r.id !== refundId);
+    save();
+    render();
+    window.openPaymentsHistory(treatmentId);
+  }
+};
+
+window.openPaymentAudit = (treatmentId, paymentId) => {
+  const t = data.treatments.find(x => x.id === treatmentId);
+  const logs = (data.auditLogs||[]).filter(l => l.paymentId === paymentId);
+  $('auditMeta').innerHTML = t ? `<b>${esc(t.patient)}</b> · İşlem: <b>${esc(t.kind)}</b>` : '';
+
+  if (logs.length === 0) {
+    $('auditList').innerHTML = '<div class="empty">Bu tahsilat üzerinde henüz bir düzenleme veya iade kaydı bulunmuyor.</div>';
+  } else {
+    $('auditList').innerHTML = logs.map(l => `
+      <div class="patient-card" style="font-size:12.5px">
+        <div style="display:flex;justify-content:space-between">
+          <b style="color:var(--navy)">${esc(l.action)}</b>
+          <span class="muted">${fmtDateTime(l.timestamp)}</span>
+        </div>
+        ${l.oldValue ? `<div style="margin-top:5px;color:var(--red)"><b>Eski Değer:</b> ${fmtDate(l.oldValue.date)} · ${money(l.oldValue.amount)} (${esc(l.oldValue.method)})</div>` : ''}
+        ${l.newValue ? `<div style="margin-top:2px;color:var(--teal)"><b>Yeni Değer:</b> ${fmtDate(l.newValue.date)} · ${money(l.newValue.amount)} (${esc(l.newValue.method)})</div>` : ''}
+        ${l.note ? `<div class="muted" style="margin-top:3px">Not: ${esc(l.note)}</div>` : ''}
+      </div>
+    `).join('');
+  }
+  $('paymentsHistoryDialog').close();
+  $('paymentAuditDialog').showModal();
+};
+
+window.revertPayment = (treatmentId, paymentId) => {
+  const t = data.treatments.find(x => x.id === treatmentId);
+  if (!t) return;
+  const p = (t.payments||[]).find(x => x.id === paymentId);
+  if (!p) return;
+
+  if (confirm(`${fmtDate(p.date)} tarihli ${money(p.amount)} (${p.method}) tahsilatı tamamen geri alınsın mı?`)) {
+    logAudit({
+      action: 'TAHSİLAT GERİ ALINDI (SİLİNDİ)',
+      treatmentId: t.id,
+      paymentId: p.id,
+      patient: t.patient,
+      kind: t.kind,
+      oldValue: { date: p.date, amount: p.amount, method: p.method },
+      newValue: null,
+      note: 'Tahsilat kaydı geri alındı'
+    });
+    t.payments = t.payments.filter(x => x.id !== paymentId);
+    save();
+    render();
+    window.openPaymentsHistory(treatmentId);
+  }
+};
+
+let activePatientDetailName = null;
+
+window.openPatientDetail = (patientName) => {
+  activePatientDetailName = patientName;
+  const key = patientName.trim().toLocaleLowerCase('tr-TR');
+  const trs = data.treatments
+    .filter(t => t.patient.trim().toLocaleLowerCase('tr-TR') === key)
+    .sort((a,b) => b.date.localeCompare(a.date));
+
+  const total = trs.reduce((s,t) => s + getTreatmentBalance(t).total, 0);
+  const paid = trs.reduce((s,t) => s + getTreatmentBalance(t).netPaid, 0);
+  const refunded = trs.reduce((s,t) => s + getTreatmentBalance(t).refunded, 0);
+  const due = trs.reduce((s,t) => s + getTreatmentBalance(t).due, 0);
+
+  $('pdTitle').textContent = `🦷 ${patientName} – Tedavi Geçmişi`;
+  $('pdSummary').innerHTML = `
+    <div class="metric"><small>Toplam İşlem</small><b>${money(total)}</b></div>
+    <div class="metric"><small>Net Ödenen${refunded > 0 ? ' (-İade)' : ''}</small><b style="color:var(--teal)">${money(paid)}</b></div>
+    <div class="metric"><small>Kalan Borç</small><b style="color:${due > 0.001 ? 'var(--red)' : 'var(--muted)'}">${money(due)}</b></div>
+  `;
+  const topPayBtn = $('pdAddPayTopBtn');
+  topPayBtn.classList.remove('hidden');
+  topPayBtn.onclick = () => window.openPatientPayment(patientName);
+
+  $('pdTreatments').innerHTML = trs.map(t => {
+    const bal = getTreatmentBalance(t);
+    const tPaid = bal.netPaid;
+    const tDue = bal.due;
+    const payLines = (t.payments||[]).map(p => `• Tahsilat (${fmtDate(p.date)}): ${money(p.amount)} (${esc(p.method)})`).join('<br>') || '• Henüz tahsilat alınmadı';
+    const refLines = bal.refs.length ? '<br>' + bal.refs.map(r => `<span style="color:var(--red)">• İade (${fmtDate(r.date)}): -${money(r.amount)} (${esc(r.method)})${r.reason ? ' - '+esc(r.reason) : ''}</span>`).join('<br>') : '';
+    return `<div class="patient-card">
+      <div class="itemhead">
+        <div><b>${esc(t.kind)}</b> ${t.toothNo ? `<span class="tag done">#${esc(t.toothNo)}</span>` : ''}<div class="muted">${fmtDate(t.date)}</div></div>
+        <div style="text-align:right">
+          <span class="tag ${tDue > 0.001 ? 'due' : ''}">${money(t.total)}</span>
+          <div class="muted" style="font-size:11.5px;margin-top:3px">Kalan: <b style="color:${tDue > 0.001 ? 'var(--red)' : 'var(--teal)'}">${money(tDue)}</b></div>
+        </div>
+      </div>
+      <div class="muted" style="margin-top:6px;font-size:12px">
+        Toplam: <b style="color:#18292f">${money(t.total)}</b> · Net Ödenen: <b style="color:var(--teal)">${money(tPaid)}</b>${bal.refunded > 0 ? ` <span style="color:var(--red)">(İade: -${money(bal.refunded)})</span>` : ''} · Kalan: <b style="color:${tDue > 0.001 ? 'var(--red)' : 'var(--teal)'}">${money(tDue)}</b>
+      </div>
+      <div class="muted" style="margin-top:5px;font-size:12px;line-height:1.5">${payLines}${refLines}</div>
+      <div class="actions" style="margin-top:8px">
+        ${tDue > 0.001 ? `<button class="secondary" onclick="window.addPayment('${t.id}')">+ Tahsilat Ekle</button>` : ''}
+        <button class="warn" onclick="window.openPaymentsHistory('${t.id}')">💳 Tahsilatlar (${(t.payments||[]).length}${bal.refs.length ? ' · '+bal.refs.length+' İade' : ''})</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  if (!$('patientDetailDialog').open) {
+    $('patientDetailDialog').showModal();
+  }
+};
+
+window.deleteTreatment = (id) => {
+  if (confirm('Bu işlem ve bağlı tüm tahsilat kayıtları kalıcı olarak silinsin mi?')) {
+    data.treatments = data.treatments.filter(t => t.id !== id);
+    save();
+    render();
+  }
+};
+
+const kindOptions = kinds.map(k => `<option>${esc(k)}</option>`).join('');
+$('editKind').innerHTML = kindOptions;
+$('qpKind').innerHTML = kindOptions;
+$('tdate').value = today();
+$('pdate').value = today();
+
+function createProcRow(canRemove = false) {
+  const div = document.createElement('div');
+  div.className = 'patient-card proc-row';
+  div.style.marginTop = '8px';
+  div.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <small class="muted proc-title" style="font-weight:700">1. İşlem</small>
+      ${canRemove ? '<button type="button" class="danger remove-proc-btn" style="padding:3px 8px;font-size:12px">Kaldır</button>' : ''}
+    </div>
+    <div class="row">
+      <div style="flex:1.4"><label style="margin-top:2px">İşlem türü *</label><select class="proc-kind" required>${kindOptions}</select></div>
+      <div style="flex:.8"><label style="margin-top:2px">Diş No</label><input class="proc-tooth" placeholder="Örn. 36"></div>
+    </div>
+    <label style="margin-top:6px">İşlem ücreti (TL) *</label>
+    <input class="proc-total" type="number" min="0" step="0.01" required placeholder="Örn. 5000">
+  `;
+  const totalInp = div.querySelector('.proc-total');
+  totalInp.addEventListener('input', preview);
+  totalInp.addEventListener('focus', () => { if (totalInp.value === '0') totalInp.value = ''; });
+  if (canRemove) {
+    div.querySelector('.remove-proc-btn').onclick = () => {
+      div.remove();
+      renumberProcRows();
+      preview();
+    };
+  }
+  $('procRowsContainer').appendChild(div);
+  renumberProcRows();
+}
+
+function renumberProcRows() {
+  document.querySelectorAll('#procRowsContainer .proc-row').forEach((row, idx) => {
+    row.querySelector('.proc-title').textContent = `${idx + 1}. İşlem`;
+  });
+}
+
+function resetProcRows() {
+  $('procRowsContainer').innerHTML = '';
+  createProcRow(false);
+}
+
+$('addProcRowBtn').onclick = () => createProcRow(true);
+
+const getMultiTotal = () => [...document.querySelectorAll('#procRowsContainer .proc-total')]
+  .reduce((s, inp) => s + Math.max(0, Number(inp.value) || 0), 0);
+
+const preview = () => {
+  const sumTotal = getMultiTotal();
+  $('multiTotalDisplay').textContent = money(sumTotal);
+  $('previewEarn').textContent = money(Math.max(0, Number($('paid').value)||0) * data.rate / 100);
+};
+
+$('paid').addEventListener('focus', () => { if ($('paid').value === '0') $('paid').value = ''; });
+$('paid').addEventListener('input', preview);
+$('newPayAmount').addEventListener('focus', () => { if ($('newPayAmount').value === '0') $('newPayAmount').value = ''; });
+
+resetProcRows();
+
+$('treatmentForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const rows = [...document.querySelectorAll('#procRowsContainer .proc-row')];
+  if (rows.length === 0) return;
+
+  const items = rows.map(r => ({
+    kind: r.querySelector('.proc-kind').value,
+    toothNo: r.querySelector('.proc-tooth').value.trim(),
+    total: Number(r.querySelector('.proc-total').value)
+  }));
+
+  if (items.some(it => !Number.isFinite(it.total) || it.total < 0)) {
+    alert('Lütfen tüm işlemler için geçerli bir ücret girin.');
+    return;
+  }
+
+  const grandTotal = items.reduce((s, it) => s + it.total, 0);
+  const paid = Number($('paid').value) || 0;
+
+  if (paid < 0 || paid > grandTotal + 0.001) {
+    alert(`İlk tahsilat tutarı (${money(paid)}), işlemlerin toplam ücretinden (${money(grandTotal)}) fazla olamaz.`);
+    return;
+  }
+
+  const patientName = $('patient').value.trim();
+  const trDate = $('tdate').value;
+  const payDate = $('pdate').value || trDate;
+  const payMethod = $('method').value;
+  let remPaid = paid;
+
+  items.forEach(it => {
+    const t = {
+      id: crypto.randomUUID(),
+      patient: patientName,
+      date: trDate,
+      kind: it.kind,
+      toothNo: it.toothNo,
+      total: it.total,
+      payments: []
+    };
+    if (remPaid > 0.001 && it.total > 0) {
+      const alloc = Math.min(remPaid, it.total);
+      t.payments.push({
+        id: crypto.randomUUID(),
+        date: payDate,
+        amount: Number(alloc.toFixed(2)),
+        method: payMethod,
+        rate: Number(data.rate)
+      });
+      remPaid = Number((remPaid - alloc).toFixed(2));
+    }
+    data.treatments.push(t);
+  });
+
+  save();
+  e.target.reset();
+  resetProcRows();
+  $('tdate').value = today();
+  $('pdate').value = today();
+  $('paid').value = '';
+  preview();
+  render();
+  openTab('records');
+});
+
+let lastPaymentFingerprint = { key: '', ts: 0 };
+
+function isDuplicatePayment(fingerprint) {
+  const now = Date.now();
+  if (lastPaymentFingerprint.key === fingerprint && (now - lastPaymentFingerprint.ts) < 60000) {
+    return true;
+  }
+  lastPaymentFingerprint = { key: fingerprint, ts: now };
+  return false;
+}
+
+$('paymentForm').addEventListener('submit', e => {
+  e.preventDefault();
+  let amount = Number($('newPayAmount').value);
+  const payDate = $('newPayDate').value;
+  const payMethod = $('newPayMethod').value;
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert('Geçerli bir ödeme tutarı gir.');
+    return;
+  }
+
+  const fp = `${activeTreatmentId}|${payDate}|${amount.toFixed(2)}|${payMethod}`;
+  if (isDuplicatePayment(fp)) {
+    alert('Aynı tahsilat az önce kaydedildi. Çift (mükerrer) kayıt önlendi.');
+    return;
+  }
+
+  if (activeTreatmentId === '__NEW_TREATMENT__') {
+    const patientName = $('paymentDialog').dataset.patientName || '';
+    const qpKind = $('qpKind').value;
+    const qpTooth = $('qpTooth').value.trim();
+    const qpDate = $('qpDate').value || payDate;
+    const qpTotal = Number($('qpTotal').value);
+
+    if (!Number.isFinite(qpTotal) || qpTotal <= 0) {
+      alert('Yeni işlem için geçerli bir işlem ücreti girin.');
+      return;
+    }
+    if (amount > qpTotal + 0.001) {
+      alert(`Tahsilat tutarı (${money(amount)}), yeni işlem ücretinden (${money(qpTotal)}) fazla olamaz.`);
+      return;
+    }
+
+    const newTid = crypto.randomUUID();
+    const newPid = crypto.randomUUID();
+    const newTr = {
+      id: newTid,
+      patient: patientName,
+      date: qpDate,
+      kind: qpKind,
+      toothNo: qpTooth,
+      total: qpTotal,
+      payments: [{
+        id: newPid,
+        date: payDate,
+        amount,
+        method: payMethod,
+        rate: Number(data.rate)
+      }]
+    };
+    data.treatments.push(newTr);
+    logAudit({
+      action: 'YENİ İŞLEM & TAHSİLAT EKLENDİ',
+      treatmentId: newTid,
+      paymentId: newPid,
+      patient: patientName,
+      kind: qpKind,
+      oldValue: null,
+      newValue: { date: payDate, amount, method: payMethod },
+      note: `İşlem bedeli: ${money(qpTotal)}`
+    });
+  } else if (activeTreatmentId === '__ALL_DUE__') {
+    const patientName = $('paymentDialog').dataset.patientName || '';
+    const key = patientName.trim().toLocaleLowerCase('tr-TR');
+    const dueTrs = data.treatments
+      .filter(x => x.patient.trim().toLocaleLowerCase('tr-TR') === key)
+      .map(x => ({ ref: x, due: getTreatmentBalance(x).due }))
+      .filter(x => x.due > 0.001)
+      .sort((a,b) => a.ref.date.localeCompare(b.ref.date));
+
+    const maxDue = dueTrs.reduce((s,x) => s + x.due, 0);
+    if (amount > maxDue + 0.001) {
+      alert(`Girilen tutar (${money(amount)}), hastanın toplam kalan borcundan (${money(maxDue)}) fazla olamaz.`);
+      return;
+    }
+
+    let rem = amount;
+    for (const item of dueTrs) {
+      if (rem <= 0.001) break;
+      const alloc = Math.min(rem, item.due);
+      const pid = crypto.randomUUID();
+      item.ref.payments.push({
+        id: pid,
+        date: payDate,
+        amount: Number(alloc.toFixed(2)),
+        method: payMethod,
+        rate: Number(data.rate)
+      });
+      logAudit({
+        action: 'TOPLU TAHSİLAT DAĞITILDI',
+        treatmentId: item.ref.id,
+        paymentId: pid,
+        patient: item.ref.patient,
+        kind: item.ref.kind,
+        oldValue: null,
+        newValue: { date: payDate, amount: Number(alloc.toFixed(2)), method: payMethod },
+        note: 'Kalan borçlara dağıtıldı'
+      });
+      rem = Number((rem - alloc).toFixed(2));
+    }
+  } else {
+    const t = data.treatments.find(x => x.id === activeTreatmentId);
+    if (!t) return;
+    const bal = getTreatmentBalance(t);
+    if (amount > bal.due + 0.001) {
+      alert(`Bu ödeme seçili işlemin kalan borcunu (${money(bal.due)}) aşar.`);
+      return;
+    }
+    const newPid = crypto.randomUUID();
+    t.payments.push({
+      id: newPid,
+      date: payDate,
+      amount,
+      method: payMethod,
+      rate: Number(data.rate)
+    });
+    logAudit({
+      action: 'TAHSİLAT EKLENDİ',
+      treatmentId: t.id,
+      paymentId: newPid,
+      patient: t.patient,
+      kind: t.kind,
+      oldValue: null,
+      newValue: { date: payDate, amount, method: payMethod },
+      note: 'Yeni tahsilat girişi'
+    });
+  }
+
+  save();
+  $('paymentDialog').close();
+  render();
+  if (activePatientDetailName) {
+    window.openPatientDetail(activePatientDetailName);
+  }
+});
+
+$('closeDialog').onclick = () => { $('paymentDialog').close(); if (activePatientDetailName) window.openPatientDetail(activePatientDetailName); };
+$('closeEditDialog').onclick = () => $('editTreatmentDialog').close();
+$('closeHistoryDialog').onclick = () => { $('paymentsHistoryDialog').close(); if (activePatientDetailName) window.openPatientDetail(activePatientDetailName); };
+$('closePdDialog').onclick = () => { activePatientDetailName = null; $('patientDetailDialog').close(); };
+$('closeEditPayDialog').onclick = () => { $('editPaymentDialog').close(); if (activeTreatmentId) window.openPaymentsHistory(activeTreatmentId); };
+$('closeRefundDialog').onclick = () => { $('refundPaymentDialog').close(); if (activeTreatmentId) window.openPaymentsHistory(activeTreatmentId); };
+$('closeAuditDialog').onclick = () => { $('paymentAuditDialog').close(); if (activeTreatmentId) window.openPaymentsHistory(activeTreatmentId); };
+
+function renderAutoBackups() {
+  const box = $('autoBackupList');
+  if (!box) return;
+  const snapshots = JSON.parse(localStorage.getItem('dh_auto_backups') || '[]');
+  if (snapshots.length === 0) {
+    box.innerHTML = '<div class="muted" style="font-size:12px">Henüz kayıtlı otomatik yedek yok.</div>';
+    return;
+  }
+  box.innerHTML = snapshots.map(s => `
+    <div class="pay-row" style="padding:7px 9px">
+      <div>
+        <span class="tag done">${esc(s.type)}</span> <b>${fmtDateTime(s.createdAt)}</b>
+        <div class="muted" style="font-size:11.5px">${s.count} işlem kaydı</div>
+      </div>
+      <button class="secondary" style="padding:5px 9px;font-size:12px" onclick="window.restoreAutoBackup('${s.id}')">Geri Yükle</button>
+    </div>
+  `).join('');
+}
+
+window.restoreAutoBackup = (snapId) => {
+  const snapshots = JSON.parse(localStorage.getItem('dh_auto_backups') || '[]');
+  const snap = snapshots.find(s => s.id === snapId);
+  if (!snap) return;
+  if (confirm(`${fmtDateTime(snap.createdAt)} tarihli (${snap.type}) yedek geri yüklensin mi? Mevcut verilerin üzerine yazılacaktır.`)) {
+    data = normalizeData(snap.payload);
+    save();
+    render();
+    alert('Seçilen yedek başarıyla geri yüklendi.');
+  }
+};
+
+$('takeSnapshotNowBtn').onclick = () => {
+  runAutoBackup('Manuel');
+  renderAutoBackups();
+  alert('Anlık yedek oluşturuldu ve arşive eklendi.');
+};
+
+function openTab(tabName) {
+  document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+  const navBtn = document.querySelector(`nav button[data-tab="${tabName}"]`);
+  if (navBtn) navBtn.classList.add('active');
+  $(tabName).classList.add('active');
+}
+
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
+$('fabNewBtn').addEventListener('click', () => openTab('new'));
+
+$('search').addEventListener('input', renderRecords);
+$('filterStatus').addEventListener('change', renderRecords);
+$('patientSearch').addEventListener('input', renderPatients);
+
+$('applyPeriod').onclick = () => {
+  if (!$('from').value || !$('to').value || $('from').value > $('to').value) { alert('Tarih aralığını kontrol et.'); return; }
+  period = { from: $('from').value, to: $('to').value };
+  render();
+};
+$('prevPeriodBtn').onclick = () => { periodOffset -= 1; setPeriodByOffset(periodOffset); render(); };
+$('nextPeriodBtn').onclick = () => { periodOffset += 1; setPeriodByOffset(periodOffset); render(); };
+
+$('saveSettings').onclick = () => {
+  const r = Number($('rate').value);
+  if (!Number.isFinite(r) || r < 0 || r > 100) { alert('Oran 0 ile 100 arasında olmalı.'); return; }
+  data.rate = r;
+  save();
+  render();
+  alert('Hak ediş oranı kaydedildi.');
+};
+
+function download(name, content, type) {
+  const a = document.createElement('a');
+  const u = URL.createObjectURL(new Blob([content], {type}));
+  a.href = u; a.download = name; a.click();
+  URL.revokeObjectURL(u);
+}
+
+$('csvBtn').onclick = () => {
+  const ps = periodPayments();
+  const rows = [
+    ['Tahsilat Tarihi','Hasta','Diş No','İşlem','Ödeme Yöntemi','Tahsilat (TL)','Hak Ediş Oranı (%)','Hak Ediş (TL)'],
+    ...ps.map(p => [p.date, p.patient, p.toothNo||'-', p.kind, p.method, p.amount, p.rate, (p.amount*p.rate/100).toFixed(2)])
+  ];
+  const csv = '\ufeff' + rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  download('HekimDefter_'+period.from+'_'+period.to+'.csv', csv, 'text/csv;charset=utf-8');
+};
+
+$('pdfBtn').onclick = () => {
+  const x = totals(), ps = x.ps;
+  const w = window.open('', '_blank');
+  if (!w) { alert('PDF için açılır pencereye izin ver.'); return; }
+  w.document.write(`<html><head><meta charset="utf-8"><title>HekimDefter Raporu</title><style>body{font:14px Arial;padding:28px;color:#172b33}h1{color:#123746;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{border:1px solid #ccc;padding:7px;text-align:left}th{background:#edf3f4}.sum{margin:6px 0}</style></head><body><h1>HekimDefter Mutabakat Raporu</h1><p>${fmtDate(period.from)} – ${fmtDate(period.to)}</p><p class="sum">Dönem Toplam Tahsilat: <b>${money(x.col)}</b></p><p class="sum">Dönem Net Hak Ediş: <b>${money(x.earn)}</b></p><table><tr><th>Tarih</th><th>Hasta</th><th>Diş</th><th>İşlem</th><th>Yöntem</th><th>Tahsilat</th><th>Hak Ediş</th></tr>${ps.map(p=>`<tr><td>${fmtDate(p.date)}</td><td>${esc(p.patient)}</td><td>${esc(p.toothNo||'-')}</td><td>${esc(p.kind)}</td><td>${esc(p.method)}</td><td>${money(p.amount)}</td><td>${money(p.amount*p.rate/100)}</td></tr>`).join('')}</table><script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+};
+
+$('backupBtn').onclick = () => download('HekimDefter_Yedek_'+today()+'.json', JSON.stringify(data,null,2), 'application/json');
+$('restoreBtn').onclick = () => $('restoreFile').click();
+$('restoreFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.treatments) || typeof d.rate !== 'number') throw Error();
+    if (confirm('Mevcut kayıtların üzerine yedek yüklensin mi?')) { data = d; save(); render(); alert('Yedek geri yüklendi.'); }
+  } catch (err) { alert('Yedek dosyası okunamadı.'); }
+  e.target.value = '';
+};
+$('deleteAll').onclick = () => {
+  if (confirm('TÜM işlem ve tahsilat kayıtları kalıcı olarak silinsin mi?')) { data.treatments = []; save(); render(); }
+};
+
+onAuthStateChanged(fbAuth, user => {
+  fbUser = user;
+  if (user) {
+    $('syncDot').classList.remove('local');
+    $('syncText').textContent = 'Bulut Senkronize (' + user.email + ')';
+    $('authStatusBox').textContent = 'Bağlı: ' + user.email + ' (Veriler bulutta anlık eşitleniyor)';
+    $('fbLoginBtn').classList.add('hidden');
+    $('fbLogoutBtn').classList.remove('hidden');
+
+    onValue(ref(fbDb, `users/${user.uid}/dh_data`), snap => {
+      const cloudData = snap.val();
+      if (cloudData && Array.isArray(cloudData.treatments)) {
+        data = normalizeData(cloudData);
+        localStorage.setItem('dh_data', JSON.stringify(data));
+        render();
+      } else if (data.treatments.length > 0) {
+        set(ref(fbDb, `users/${user.uid}/dh_data`), data);
+      }
+    });
+  } else {
+    $('syncDot').classList.add('local');
+    $('syncText').textContent = 'Bulut Bağlantısı Hazır (Giriş Yapın)';
+    $('authStatusBox').textContent = 'Durum: Bulut senkronizasyonu için şifrenizle giriş yapın.';
+    $('fbLoginBtn').classList.remove('hidden');
+    $('fbLogoutBtn').classList.add('hidden');
+  }
+});
+
+$('fbLoginBtn').onclick = async () => {
+  try {
+    await signInWithEmailAndPassword(fbAuth, $('fbEmail').value.trim(), $('fbPass').value);
+  } catch (e) {
+    alert('Giriş hatası: ' + e.message);
+  }
+};
+
+$('fbLogoutBtn').onclick = () => signOut(fbAuth);
+
+setPeriodByOffset(0);
+render();
+preview();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
